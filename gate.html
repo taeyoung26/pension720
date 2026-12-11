@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#15233b">
+<title>연금복권 번호 추첨기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;700&display=swap">
+<style>
+:root { --bg: #e9eef2; --ticket: #fff; --ink: #15233b; --muted: #5b6878; --line: #d3dbe3; --accent: #1d6b57; --accent-ink: #fff; --gold: #b8860b; --err: #c0392b; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e151d; --ticket: #17212c; --ink: #e6ecf2; --muted: #93a1b1; --line: #2a3745; --accent: #48b896; --accent-ink: #0b1a15; --gold: #e3b84a; --err: #ff7a6b; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 16px;
+  background: var(--bg); color: var(--ink); font-family: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+form { width: 100%; max-width: 360px; background: var(--ticket); border-radius: 16px; padding: 30px 22px 24px; display: grid; gap: 14px; text-align: center; position: relative;
+  box-shadow: 0 1px 0 var(--line), 0 14px 34px -22px rgb(0 0 0 / .45); }
+form::before, form::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transform: translateY(-50%); }
+form::before { left: -9px; } form::after { right: -9px; }
+.digits { font-family: "Black Han Sans", sans-serif; font-size: 30px; letter-spacing: .12em; color: var(--muted); }
+.digits b { color: var(--gold); font-weight: 400; }
+h1 { margin: 0; font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 26px; }
+p { margin: 0; color: var(--muted); font-size: 14px; }
+input[type=password] { width: 100%; font: inherit; font-size: 17px; padding: 13px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); text-align: center; letter-spacing: .1em; }
+input[type=password]:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+label { font-size: 14px; color: var(--muted); display: flex; gap: 8px; justify-content: center; align-items: center; }
+label input { width: 18px; height: 18px; }
+button { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 10px; padding: 13px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button:disabled { opacity: .6; }
+#msg { min-height: 1.4em; font-size: 14px; color: var(--err); }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+</style>
+</head>
+<body>
+<form id="f">
+  <div class="digits" aria-hidden="true"><b>?</b>조 ??????</div>
+  <h1>연금복권 번호 추첨기</h1>
+  <p>비밀번호를 넣어야 열려요</p>
+  <input type="password" id="pw" inputmode="numeric" placeholder="비밀번호" autocomplete="current-password">
+  <label><input type="checkbox" id="rem"> 이 기기에서 기억하기</label>
+  <button id="go">열기</button>
+  <div id="msg" aria-live="polite"></div>
+</form>
+<script>
+const P = "__PAYLOAD__", ITER = __ITER__, KEY = "p720-pw";
+const $ = (id) => document.getElementById(id);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function open(pw) {
+  const raw = b64(P), salt = raw.slice(0, 16), iv = raw.slice(16, 28), data = raw.slice(28);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data));
+}
+async function tryOpen(pw, remember) {
+  $("go").disabled = true; $("msg").textContent = "";
+  try {
+    const html = await open(pw);
+    try { remember ? localStorage.setItem(KEY, pw) : localStorage.removeItem(KEY); } catch (e) {}
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    try { localStorage.removeItem(KEY); } catch (e2) {}
+    $("msg").textContent = "비밀번호가 맞지 않아요.";
+    $("f").classList.remove("shake"); void $("f").offsetWidth; $("f").classList.add("shake");
+    $("go").disabled = false; $("pw").select();
+  }
+}
+$("f").addEventListener("submit", (e) => { e.preventDefault(); if ($("pw").value) tryOpen($("pw").value, $("rem").checked); });
+try { const saved = localStorage.getItem(KEY); if (saved) { $("rem").checked = true; tryOpen(saved, true); } } catch (e) {}
+</script>
+</body>
+</html>
