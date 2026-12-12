@@ -4,30 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#15233b">
+<meta name="theme-color" content="#1d2b4f">
 <title>연금복권 번호 추첨기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;700&display=swap">
 <style>
-:root { --bg: #e9eef2; --ticket: #fff; --ink: #15233b; --muted: #5b6878; --line: #d3dbe3; --accent: #1d6b57; --accent-ink: #fff; --gold: #b8860b; --err: #c0392b; }
+:root { --bg: #f3efe6; --ticket: #fff; --ink: #1c2540; --muted: #6b7286; --line: #e6e1d6; --gold: #c98a12; --err: #d64550; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0e151d; --ticket: #17212c; --ink: #e6ecf2; --muted: #93a1b1; --line: #2a3745; --accent: #48b896; --accent-ink: #0b1a15; --gold: #e3b84a; --err: #ff7a6b; color-scheme: dark; }
+  :root { --bg: #0d1220; --ticket: #161d2e; --ink: #e9edf5; --muted: #98a3b8; --line: #283149; --gold: #f2c25a; --err: #ff7a85; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 16px;
   background: var(--bg); color: var(--ink); font-family: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-form { width: 100%; max-width: 360px; background: var(--ticket); border-radius: 16px; padding: 30px 22px 24px; display: grid; gap: 14px; text-align: center; position: relative;
-  box-shadow: 0 1px 0 var(--line), 0 14px 34px -22px rgb(0 0 0 / .45); }
+form { width: 100%; max-width: 360px; background: var(--ticket); border-radius: 26px; padding: 30px 22px 24px; display: grid; gap: 14px; text-align: center; position: relative;
+  box-shadow: 0 1px 2px rgb(40 30 10 / .05), 0 14px 34px -20px rgb(40 30 10 / .35); }
+.balls { display: flex; gap: 5px; justify-content: center; }
+.balls span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: "Black Han Sans", sans-serif; font-size: 16px; color: #fff;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / .5), transparent 45%), var(--c); box-shadow: inset 0 -2px 4px rgb(0 0 0 / .15); }
 form::before, form::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transform: translateY(-50%); }
 form::before { left: -9px; } form::after { right: -9px; }
-.digits { font-family: "Black Han Sans", sans-serif; font-size: 30px; letter-spacing: .12em; color: var(--muted); }
-.digits b { color: var(--gold); font-weight: 400; }
 h1 { margin: 0; font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 26px; }
 p { margin: 0; color: var(--muted); font-size: 14px; }
 input[type=password] { width: 100%; font: inherit; font-size: 17px; padding: 13px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); text-align: center; letter-spacing: .1em; }
 input[type=password]:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
 label { font-size: 14px; color: var(--muted); display: flex; gap: 8px; justify-content: center; align-items: center; }
 label input { width: 18px; height: 18px; }
-button { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 10px; padding: 13px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 16px; padding: 14px; cursor: pointer;
+  background: linear-gradient(135deg, #ffd66e, #f4a23a); color: #3b2a00; box-shadow: 0 8px 18px -10px #f4a23a; }
 button:disabled { opacity: .6; }
 #msg { min-height: 1.4em; font-size: 14px; color: var(--err); }
 .shake { animation: shake .4s; }
@@ -37,7 +39,7 @@ button:disabled { opacity: .6; }
 </head>
 <body>
 <form id="f">
-  <div class="digits" aria-hidden="true"><b>?</b>조 ??????</div>
+  <div class="balls" aria-hidden="true"><span style="--c:#f2b632;color:#3b2a00">?</span><span style="--c:#ee5b67">?</span><span style="--c:#f2892f">?</span><span style="--c:#3db07c">?</span><span style="--c:#3b8ee0">?</span><span style="--c:#7a66de">?</span><span style="--c:#e05c9c">?</span></div>
   <h1>연금복권 번호 추첨기</h1>
   <p>비밀번호를 넣어야 열려요</p>
   <input type="password" id="pw" inputmode="numeric" placeholder="비밀번호" autocomplete="current-password">
